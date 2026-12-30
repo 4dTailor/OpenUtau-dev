@@ -104,9 +104,28 @@ namespace OpenUtau.App.Controls {
             while (top < Bounds.Height) {
                 bool isAltTrack = IsAltTrack(track) ^ (ThemeManager.IsDarkMode && !IsKeyboard);
                 bool isCenterKey = IsKeyboard && IsCenterKey(track);
-                var brush = isCenterKey ? ThemeManager.CenterKeyBrush
-                    : IsKeyboard ? (isAltTrack ? ThemeManager.BlackKeyBrush : ThemeManager.WhiteKeyBrush)
-                    : isAltTrack ? Foreground : Background;
+                bool isDisabledKey = IsKeyboard && IsDisabledKey(track);
+                IBrush? brush;
+                if (isCenterKey) {
+                    brush = ThemeManager.CenterKeyBrush;
+                } else {
+                    if (IsKeyboard) {
+                        if (isDisabledKey) {
+                            brush = ThemeManager.NeutralAccentBrush;
+                        } else if (isAltTrack) {
+                            brush = ThemeManager.BlackKeyBrush;
+                        } else {
+                            brush = ThemeManager.WhiteKeyBrush;
+                        }
+                    } else {
+                        if (isAltTrack) {
+                            brush = Foreground;
+                        } else {
+                            brush = Background;
+                        }
+                    }
+                }
+
                 context.DrawRectangle(
                     brush,
                     null,
@@ -114,7 +133,7 @@ namespace OpenUtau.App.Controls {
                 if (IsKeyboard && TrackHeight >= 12) {
                     brush = isCenterKey ? ThemeManager.CenterKeyNameBrush
                         : isAltTrack ? ThemeManager.BlackKeyNameBrush
-                            : ThemeManager.WhiteKeyNameBrush;
+                        : ThemeManager.WhiteKeyNameBrush;
                     int tone = ViewConstants.MaxTone - 1 - track;
                     string toneName = MusicMath.GetToneName(tone);
                     var toneTextLayout = TextLayoutCache.Get(toneName, brush, 12);
@@ -147,9 +166,14 @@ namespace OpenUtau.App.Controls {
             return MusicMath.IsBlackKey(tone);
         }
 
+        private bool IsDisabledKey(int track) {
+            int tone = ViewConstants.MaxTone - 1 - track;
+            return MusicMath.IsDisabledKey(tone);
+        }
+
         private bool IsCenterKey(int track) {
             int tone = ViewConstants.MaxTone - 1 - track;
-            return MusicMath.IsCenterKey(tone);
+            return MusicMath.IsCenterKey(tone, DocManager.Inst.ProjectDoc.Key);
         }
     }
 }

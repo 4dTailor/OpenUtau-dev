@@ -5,31 +5,36 @@ namespace OpenUtau.Core {
     public static class MusicMath {
         private static readonly double a = Math.Pow(2, 1.0 / 12);
 
-        public enum KeyColor { White, Black }
+        public enum KeyColor { White, Black, Off }
 
         public static readonly Tuple<string, KeyColor>[] KeysInOctave = {
-            Tuple.Create("C", KeyColor.White),
+            Tuple.Create("C" , KeyColor.White),
             Tuple.Create("C#", KeyColor.Black),
-            Tuple.Create("D", KeyColor.White),
+            Tuple.Create("D" , KeyColor.White),
             Tuple.Create("D#", KeyColor.Black),
-            Tuple.Create("E", KeyColor.White),
-            Tuple.Create("F", KeyColor.White),
+            Tuple.Create("E" , KeyColor.White),
+            Tuple.Create("F" , KeyColor.White),
             Tuple.Create("F#", KeyColor.Black),
-            Tuple.Create("G", KeyColor.White),
+            Tuple.Create("G" , KeyColor.White),
             Tuple.Create("G#", KeyColor.Black),
-            Tuple.Create("A", KeyColor.White),
+            Tuple.Create("A" , KeyColor.White),
             Tuple.Create("A#", KeyColor.Black),
             Tuple.Create("B" , KeyColor.White),
         };
 
         public static readonly Dictionary<string, int> NameInOctave = new Dictionary<string, int> {
-            { "C", 0 }, { "C#", 1 }, { "Db", 1 },
-            { "D", 2 }, { "D#", 3 }, { "Eb", 3 },
-            { "E", 4 },
-            { "F", 5 }, { "F#", 6 }, { "Gb", 6 },
-            { "G", 7 }, { "G#", 8 }, { "Ab", 8 },
-            { "A", 9 }, { "A#", 10 }, { "Bb", 10 },
-            { "B", 11 },
+            { "C" , 0 },
+            { "C#", 1 }, { "Db", 1 },
+            { "D" , 2 },
+            { "D#", 3 }, { "Eb", 3 },
+            { "E" , 4 },
+            { "F" , 5 },
+            { "F#", 6 }, { "Gb", 6 },
+            { "G" , 7 },
+            { "G#", 8 }, { "Ab", 8 },
+            { "A" , 9 },
+            { "A#", 10 }, { "Bb", 10 },
+            { "B" , 11 },
         };
 
         public static readonly string[] Solfeges = { 
@@ -107,8 +112,12 @@ namespace OpenUtau.Core {
             return KeysInOctave[noteNum % 12].Item2 == KeyColor.Black;
         }
 
-        public static bool IsCenterKey(int noteNum) {
-            return noteNum % 12 == 0;
+        public static bool IsDisabledKey(int noteNum) {
+            return KeysInOctave[noteNum % 12].Item2 == KeyColor.Off;
+        }
+
+        public static bool IsCenterKey(int noteNum, int key) {
+            return noteNum % 12 == key;
         }
 
         public static double[] zoomRatios = { 4.0, 2.0, 1.0, 1.0 / 2, 1.0 / 4, 1.0 / 8, 1.0 / 16, 1.0 / 32, 1.0 / 64 };
