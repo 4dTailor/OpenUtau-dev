@@ -1,11 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.Globalization;
-using System.Reflection.Metadata.Ecma335;
-using Melanchall.DryWetMidi.MusicTheory;
-using OpenUtau.Core.Editing;
-using Serilog;
 
 namespace OpenUtau.Core {
     public static class MusicMath {
@@ -232,7 +226,7 @@ namespace OpenUtau.Core {
         }
 
         public static double ToneToFreq(double tone) {
-            Util.Scale scale = Util.Scale.DefaultScale;
+            Util.Scale scale = Util.Scale.TwelveToneJICm;
             Util.Keymap keymap = Util.Keymap.DefaultKeymap;
             
             int keymapDegree = keymap.GetDegree(Convert.ToInt32(tone));
@@ -255,10 +249,10 @@ namespace OpenUtau.Core {
             int e = baseKeymapDegree % octaveDegree;
             int baseScaleDegree = e >= 0 ? e : e + octaveDegree;
             
-            double octaveRatio = scale.GetInterval(octaveDegree).Ratio;
-            double middleFreq = keymap.BaseFreq / Math.Pow(octaveRatio, baseScaleOctave + baseKeymapOctave) / scale.GetInterval(baseScaleDegree).Ratio;
+            double octaveRatio = scale.GetInterval(octaveDegree).GetRatio();
+            double middleFreq = keymap.BaseFreq / Math.Pow(octaveRatio, baseScaleOctave + baseKeymapOctave) / scale.GetInterval(baseScaleDegree).GetRatio();
             
-            double freq = middleFreq * scale.GetInterval(scaleDegree).Ratio * Math.Pow(octaveRatio, keymapOctave + scaleOctave);
+            double freq = middleFreq * (Math.Pow(2, scale.GetInterval(scaleDegree).Cents / 1200d)) * Math.Pow(octaveRatio, keymapOctave + scaleOctave);
             return freq;
         }
 

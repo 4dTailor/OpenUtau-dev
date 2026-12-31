@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections;
-using System.Globalization;
-using System.Linq;
-using NVorbis.Contracts;
 
 namespace OpenUtau.Core.Util {
     public class Scale {
@@ -67,7 +63,6 @@ namespace OpenUtau.Core.Util {
     }
 
     public class Interval {
-        public double Ratio => Math.Pow(2, Cents / 1200d);
         public double Cents;
         
         public Interval(UInt32 numerator, UInt32 denominator) {
@@ -77,6 +72,14 @@ namespace OpenUtau.Core.Util {
 
         public Interval(float cents) {
             Cents = cents;
+        }
+
+        public double GetRatio() {
+            return Math.Pow(2, Cents / 1200d);
+        }
+
+        public double GetRatio(double offset) {
+            return Math.Pow(2, (Cents + offset) / 1200d);
         }
     }
 }
