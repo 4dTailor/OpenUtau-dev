@@ -7,19 +7,19 @@ namespace OpenUtau.Core.Util {
         public int LastNote = 132;
 
         // Refers to C4 todo change this
-        public int MiddleNote;
-        public int BaseNoteKey;
-        public double BaseNoteFreq;
+        public int MiddleNote;          // Start of scale
+        public int BaseKey;             // "A4" reference note
+        public double BaseFreq;         // 440Hz reference note
         public int[] KeyDegrees;
 
         public static readonly Keymap DefaultKeymap = new Keymap(
             60, 69, 440.0000d,
-            [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+            []);
 
-        public Keymap(int middleNote, int baseNoteKey, double baseNoteFreq, int[] keyDegrees) {
+        public Keymap(int middleNote, int baseKey, double baseFreq, int[] keyDegrees) {
             MiddleNote = middleNote;
-            BaseNoteKey = baseNoteKey;
-            BaseNoteFreq = baseNoteFreq;
+            BaseKey = baseKey;
+            BaseFreq = baseFreq;
             KeyDegrees = keyDegrees;
         }
 

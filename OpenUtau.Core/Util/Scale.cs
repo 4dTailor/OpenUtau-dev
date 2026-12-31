@@ -38,6 +38,22 @@ namespace OpenUtau.Core.Util {
                 new(2,1),
             }); 
         
+        public static readonly Scale TwelveToneJICm = new Scale(
+            new Interval[] {
+                new(256,243),
+                new(9,8),
+                new(32,27),
+                new(81,64),
+                new(4,3),
+                new(729,512),
+                new(3,2),
+                new(128,81),
+                new(27,16),
+                new(16,9),
+                new(243,128),
+                new(2,1),
+            }); 
+        
     
         public Scale(Interval[] pitchLine) {
             this.PitchLine = pitchLine;
@@ -51,6 +67,7 @@ namespace OpenUtau.Core.Util {
     }
 
     public class Interval {
+        public double Ratio => Math.Pow(2, Cents / 1200d);
         public double Cents;
         
         public Interval(UInt32 numerator, UInt32 denominator) {

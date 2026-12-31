@@ -9,8 +9,6 @@ using Serilog;
 
 namespace OpenUtau.Core {
     public static class MusicMath {
-        private static readonly double a = Math.Pow(2, 1.0 / 12);
-
         public enum KeyColor { White, Black, Off }
 
         public static readonly Tuple<string, KeyColor>[] KeysInOctave = {
@@ -237,26 +235,35 @@ namespace OpenUtau.Core {
             Util.Scale scale = Util.Scale.DefaultScale;
             Util.Keymap keymap = Util.Keymap.DefaultKeymap;
             
-            int keyDegree = keymap.GetDegree(Convert.ToInt32(tone));
-            if (keyDegree == -1) return keymap.BaseNoteFreq; //TODO patch this with mapped key degree instead.
-            int keyOctave = keymap.GetOctave(Convert.ToInt32(tone));
+            int keymapDegree = keymap.GetDegree(Convert.ToInt32(tone));
+            if (keymapDegree == -1) return keymap.BaseFreq; //TODO patch this with mapped key degree instead.
+            int keymapOctave = keymap.GetOctave(Convert.ToInt32(tone));
             
             int octaveDegree = scale.PitchCount - 1;
             if (octaveDegree == 0) {
-                return keymap.BaseNoteFreq;
+                return keymap.BaseFreq;
             }
-            int scaleOctave = keyDegree / octaveDegree;
-
-            double scaleDegree = scale.GetInterval(keyDegree).Cents;
             
-            //double freq = middleFreq * scale.GetInterval(scaleDegree).Ratio * Math.Pow(octaveCents, keyOctave + scaleOctave);
-            //double freq = keymap.BaseNoteFreq * Math.Pow(2, ( / 1200d));;
-            double freq = keymap.BaseNoteFreq * Math.Pow(a, tone - keymap.BaseNoteKey);
-            Log.Information("{0}", freq);
+            int scaleOctave = keymapDegree / octaveDegree;
+            int d = keymapDegree % octaveDegree;
+            int scaleDegree = d >= 0 ? d : d + octaveDegree;
+            
+            int baseKeymapDegree = keymap.GetDegree(keymap.BaseKey);
+            int baseKeymapOctave = keymap.GetOctave(keymap.BaseKey);
+            int baseScaleOctave = baseKeymapDegree / octaveDegree;
+
+            int e = baseKeymapDegree % octaveDegree;
+            int baseScaleDegree = e >= 0 ? e : e + octaveDegree;
+            
+            double octaveRatio = scale.GetInterval(octaveDegree).Ratio;
+            double middleFreq = keymap.BaseFreq / Math.Pow(octaveRatio, baseScaleOctave + baseKeymapOctave) / scale.GetInterval(baseScaleDegree).Ratio;
+            
+            double freq = middleFreq * scale.GetInterval(scaleDegree).Ratio * Math.Pow(octaveRatio, keymapOctave + scaleOctave);
             return freq;
         }
 
         public static double FreqToTone(double freq) {
+            double a = Math.Pow(2, 1.0 / 12);
             return Math.Log(freq / 440.0, a) + 69;
         }
 
