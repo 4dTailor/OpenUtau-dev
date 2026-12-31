@@ -510,7 +510,6 @@ namespace OpenUtau.App.ViewModels {
 
         public int PointToTone(Point point) {
             int tone = ViewConstants.MaxTone - 1 - (int)(point.Y / TrackHeight + TrackOffset);
-            Log.Information(tone.ToString());
             return tone;
         }
         public double PointToToneDouble(Point point) {
